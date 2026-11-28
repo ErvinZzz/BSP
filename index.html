@@ -18,6 +18,7 @@
   <script src="static/js/denoising.js" defer></script>
   <script src="static/sensitivity/index.js" defer></script>
   <script src="static/js/sensitivity.js" defer></script>
+  <script src="static/js/v2.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -32,10 +33,10 @@
       </div>
       <div class="navbar-menu" id="nav-menu">
         <div class="navbar-end">
-          <a class="navbar-item" href="#abstract">Abstract</a>
           <a class="navbar-item" href="#method">Method</a>
           <a class="navbar-item" href="#mechanism">Mechanism</a>
           <a class="navbar-item" href="#results">Results</a>
+          <a class="navbar-item" href="#bibtex">BibTeX</a>
         </div>
       </div>
     </nav>
@@ -49,35 +50,32 @@
           <p class="hero-subtitle">Body as the Vision–Action Interface for Efficient Robot Loco-Manipulation</p>
           <p class="authors">Lechen Zhang, Chenyuan Chen, Muxin Zhou, Zewen He, Yoshihiko Nakamura</p>
           <p class="affiliations">Mohamed bin Zayed University of Artificial Intelligence</p>
-          <div class="publication-links" aria-label="Publication resources pending">
-            <button class="button resource-button" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l4 4v12H5zM12 2v5h4M8 10h5m-5 3h5"/></svg> Paper <span>coming soon</span></button>
+          <div class="publication-links" aria-label="Paper, code and citation">
+            <a class="button resource-button" href="https://arxiv.org/abs/2611.22713" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l4 4v12H5zM12 2v5h4M8 10h5m-5 3h5"/></svg> Paper <span>arXiv</span></a>
             <button class="button resource-button" type="button" disabled><span class="code-icon" aria-hidden="true">&lt;/&gt;</span> Code <span>coming soon</span></button>
-            <a class="button explore-button" href="#results">Watch rollouts <span aria-hidden="true">↓</span></a>
+            <a class="button resource-button" href="#bibtex"><span class="code-icon" aria-hidden="true">“ ”</span> BibTeX</a>
           </div>
 
           <figure class="teaser figure-card">
             <img src="static/images/teaser.webp" srcset="static/images/teaser-1200.webp 1200w, static/images/teaser.webp 2400w" sizes="(max-width: 1318px) calc(100vw - 118px), 1200px" decoding="async" fetchpriority="high" width="2400" height="743" alt="Three panels. Left, human motor control: a person reaching for a box, annotated with body schema, body-centered vision and internal model. Middle, Body Schema Policy: a Unitree G1 humanoid making the same reach, annotated with latent body schema, body-queried vision and action denoising. Right: success rate against action chunking latency for eight policies, marker size showing parameter count; Ours sits at the top right.">
-            <figcaption><strong>From the human body schema to a robot's latent body schema.</strong> Left: the human body schema links perception with the body and its movement. Middle: Body Schema Policy (BSP) organizes visual queries and action generation around features on the robot's latent body schema. Right: success rate versus action chunking latency on simulated G1 whole-body tasks.</figcaption>
+            <figcaption><strong>From human body schema to robot policy.</strong> BSP organizes visual perception and action generation on the robot's kinematic tree, matching billion-parameter foundation models with 75× fewer parameters and faster chunking. (IL: imitation learning · VLA: vision–language–action · WAM: world-action model)</figcaption>
           </figure>
+          <div class="stat-row" aria-label="Headline results">
+            <div class="stat-card"><p class="stat-value">75×</p><p class="stat-label">fewer parameters than Ψ<sub>0</sub>, at the same success</p><p class="stat-detail">35.0M vs 2.63B · 221 vs 220 of 270 SIMPLE episodes</p></div>
+            <div class="stat-card"><p class="stat-value">13.9 ms</p><p class="stat-label">per action chunk, the fastest policy we compare</p><p class="stat-detail">next fastest: GR00T N1.6, 73.5 ms (RTX 6000 Ada)</p></div>
+            <div class="stat-card"><p class="stat-value">≈2×</p><p class="stat-label">the success of Diffusion Policy</p><p class="stat-detail">221 vs 111 of 270 in simulation · 16 vs 3 of 20 trials on the real G1</p></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section abstract-section" id="abstract" aria-labelledby="abstract-title">
-      <div class="container reading-width">
-        <div class="section-heading"><h2 id="abstract-title">Abstract</h2></div>
-        <div class="abstract-copy">
-          <p>Currently, robots can learn whole-body loco-manipulation through scale: the strongest policies have billions of parameters and still need task-specific fine-tuning. Humans have limited processing capacity, yet learn and act efficiently through a body schema that organizes what they see and how they move. We introduce Body Schema Policy (BSP), an imitation learning policy that builds such a schema into the vision–action interface. Its latent body schema places joint and link tokens on the robot's kinematic tree, where learned screw motions carry features between links. Through body-queried vision, each body part retrieves its own visual evidence, which conditions the denoising of its actions. With this inductive bias, BSP returns an action chunk faster than any policy we compare. Compact, body-specific visual readouts also emerge without spatial supervision: manipulation commands depend strongly on task objects, while locomotion commands respond more broadly to the scene. On nine simulated Unitree G1 whole-body tasks, BSP matches the Ψ<sub>0</sub> humanoid foundation model with 75× fewer parameters and nearly doubles Diffusion Policy's success. The same holds on a real G1 and a Fetch mobile manipulator.</p>
-        </div>
-      </div>
-    </section>
 
     <section class="section method-section" id="method" aria-labelledby="method-title">
       <div class="container">
         <div class="section-heading has-text-centered"><h2 id="method-title">Method</h2></div>
         <figure class="figure-card">
           <img src="static/images/method-overview.webp" srcset="static/images/method-overview-1200.webp 1200w, static/images/method-overview.webp 2400w" sizes="(max-width: 1318px) calc(100vw - 118px), 1200px" decoding="async" width="2400" height="847" loading="lazy" alt="Architecture diagram. An egocentric image passes through a visual encoder into visual tokens. Robot state, the denoising step and the noisy action chunk initialize the latent body schema: joint, link and global tokens on the robot's kinematic tree. Neural screw blocks move parent-link features to the child link and update the joint; periodic blocks add body self-attention and body-queried cross-attention into the visual tokens. The final schema gives one condition per action coordinate to a shared temporal decoder, which predicts the action noise.">
-          <figcaption><strong>Body Schema Policy architecture.</strong> The state, the denoising step and the current action hypothesis initialize joint, link and global tokens. Each neural screw block transports parent-link features to child links, then updates the corresponding joint tokens. Periodic blocks add body self-attention over links and the global token, and body-queried cross-attention, which retrieves image features with body tokens as queries and visual tokens as keys and values. The final schema supplies one condition per action coordinate to a shared temporal decoder, which predicts action noise.</figcaption>
+          <figcaption><strong>Body Schema Policy architecture.</strong> Neural screw blocks transport features along the kinematic tree, body tokens cross-attend to image patches for part-specific visual evidence, and a shared temporal decoder denoises each action coordinate.</figcaption>
         </figure>
       </div>
     </section>
@@ -92,45 +90,80 @@
               <label><input class="sr-only" type="radio" name="fk-robot" value="g1" checked><span>Unitree G1</span></label>
               <label><input class="sr-only" type="radio" name="fk-robot" value="fetch"><span>Fetch</span></label>
               <label><input class="sr-only" type="radio" name="fk-robot" value="franka"><span>Franka</span></label>
-              <label><input class="sr-only" type="radio" name="fk-robot" value="stretch"><span>Stretch</span></label>
             </div>
           </div>
           <figure class="figure-card" data-robot="g1">
-            <img src="static/images/fk-extrapolation.webp" srcset="static/images/fk-extrapolation-1200.webp 1200w, static/images/fk-extrapolation.webp 2400w" sizes="(max-width: 1318px) calc(100vw - 118px), 1200px" decoding="async" width="2400" height="710" loading="lazy" alt="The G1 humanoid at one configuration outside the training range, as predicted by MLP, GCN, Transformer, Body Transformer (BoT), Rodrigues and Screw (ours), next to the ground truth. The four generic networks scatter links across the scene, shaded dark blue for large error; Rodrigues stays mostly intact, with visible error on a leg and a hand; ours matches the ground truth. Color scale: fitting error (MSE), log scale from 3.0e-07 to 5.86e-01.">
-            <figcaption><strong>Kinematics Extrapolation.</strong> Generic networks failed to recover an unseen pose, while our Neural Screw Operator reproduces the ground truth.</figcaption>
+            <img src="static/images/fk-g1.webp" srcset="static/images/fk-g1-1200.webp 1200w, static/images/fk-g1.webp 2400w" sizes="(max-width: 1318px) calc(100vw - 118px), 1200px" decoding="async" width="2400" height="449" loading="lazy" alt="The G1 humanoid at one test configuration beyond the training range, as predicted by MLP, GCN, Transformer, Body Transformer, Rodrigues and Screw (ours), next to the ground truth. Each link is moved by its pose error and colored by that error on a log scale, from pale cream to violet (0.59). The MLP, GCN, Transformer and Body Transformer figures are blue-violet and come apart: hands float loose, shins are displaced, and foot pieces lie detached on the ground. The Rodrigues figure is nearly white except one lower leg, whose foot is detached; ours is near white and matches the grey ground truth.">
+            <div class="fk-metric" role="img" aria-label="Test MSE beyond the training range, mean of five seeds: Ours (screw) 7.0e-07; Rodrigues 4.8e-05; Best generic: Transformer 3.4e-02">
+              <p class="fk-metric-title">Test MSE beyond the training range (mean of five seeds, log scale; lower is better)</p>
+              <div class="fk-row is-ours" aria-hidden="true"><span class="fk-name">Ours (screw)</span><span class="fk-track"><i style="width:18.5%"></i></span><span class="fk-val">7.0×10<sup>−7</sup></span></div>
+              <div class="fk-row m-rod" aria-hidden="true"><span class="fk-name">Rodrigues</span><span class="fk-track"><i style="width:36.8%"></i></span><span class="fk-val">4.8×10<sup>−5</sup></span></div>
+              <div class="fk-row m-gen" aria-hidden="true"><span class="fk-name">Best generic: Transformer</span><span class="fk-track"><i style="width:65.3%"></i></span><span class="fk-val">3.4×10<sup>−2</sup></span></div>
+            </div>
+            <figcaption><strong>Out-of-range kinematics extrapolation.</strong> Unseen test poses with each link displaced and colored by pose error (log scale). Generic networks break apart beyond the training range, whereas our Neural Screw Operator matches the ground truth.</figcaption>
           </figure>
           <figure class="figure-card" data-robot="fetch">
-            <img src="static/images/fk-extrapolation-fetch.webp" srcset="static/images/fk-extrapolation-fetch-1200.webp 1200w, static/images/fk-extrapolation-fetch.webp 2400w" sizes="(max-width: 1318px) calc(100vw - 118px), 1200px" decoding="async" width="2400" height="331" loading="lazy" alt="The Fetch mobile manipulator at one configuration outside the training range, as predicted by MLP, GCN, Transformer, Body Transformer (BoT), Rodrigues and Screw (ours), next to the ground truth. The four generic networks keep the robot in one piece, with error shading on the arm and gripper, darkest for GCN. The Rodrigues panel is almost empty: the robot is displaced out of the frame, and only a small gripper fragment remains. Ours matches the ground truth. Color scale: fitting error (MSE), log scale from 3.00e-07 to 1.13e+00.">
-            <figcaption><strong>Kinematics Extrapolation on Fetch.</strong> Fetch's mobile base translates, a motion the rotation-only Rodrigues operator cannot represent: it shifts every link by about 3.3 m, so the robot leaves the frame. Our Neural Screw Operator reproduces the ground truth.</figcaption>
+            <img src="static/images/fk-fetch.webp" srcset="static/images/fk-fetch-1200.webp 1200w, static/images/fk-fetch.webp 2400w" sizes="(max-width: 1318px) calc(100vw - 118px), 1200px" decoding="async" width="2400" height="342" loading="lazy" alt="The Fetch mobile manipulator at one test configuration beyond the training range, in its own base frame, as predicted by MLP, GCN, Transformer, Body Transformer, Rodrigues and Screw (ours), next to the ground truth. Links are colored by pose error on a log scale, from pale cream to violet (21). The MLP, GCN, Transformer and Body Transformer robots are light blue with a wrong arm: bunched at the front, replaced by a large slab in front of the torso, or scattered in pieces. The Rodrigues robot is dark violet all over, its wrist and gripper detached and floating to the right; ours is near white and matches the grey ground truth.">
+            <div class="fk-metric" role="img" aria-label="Test MSE beyond the training range, mean of five seeds: Ours (screw) 1.3e-06; Rodrigues 2.0e+01; Best generic: MLP 2.4e-01">
+              <p class="fk-metric-title">Test MSE beyond the training range (mean of five seeds, log scale; lower is better)</p>
+              <div class="fk-row is-ours" aria-hidden="true"><span class="fk-name">Ours (screw)</span><span class="fk-track"><i style="width:21.1%"></i></span><span class="fk-val">1.3×10<sup>−6</sup></span></div>
+              <div class="fk-row m-rod" aria-hidden="true"><span class="fk-name">Rodrigues</span><span class="fk-track"><i style="width:93.0%"></i></span><span class="fk-val">2.0×10<sup>1</sup></span></div>
+              <div class="fk-row m-gen" aria-hidden="true"><span class="fk-name">Best generic: MLP</span><span class="fk-track"><i style="width:73.8%"></i></span><span class="fk-val">2.4×10<sup>−1</sup></span></div>
+            </div>
+            <figcaption><strong>Out-of-range kinematics extrapolation on Fetch.</strong> Fetch's base translates, and there the rotation-only Rodrigues operator errs by seven orders of magnitude more than our Neural Screw Operator, which reproduces the ground truth. Fetch is drawn in its base frame, with each model's base translation error removed; the color keeps the full error.</figcaption>
           </figure>
           <figure class="figure-card" data-robot="franka">
-            <img src="static/images/fk-extrapolation-franka.webp" srcset="static/images/fk-extrapolation-franka-1200.webp 1200w, static/images/fk-extrapolation-franka.webp 2400w" sizes="(max-width: 1318px) calc(100vw - 118px), 1200px" decoding="async" width="2400" height="529" loading="lazy" alt="The Franka arm at one configuration outside the training range, as predicted by MLP, GCN, Transformer, Body Transformer (BoT), Rodrigues and Screw (ours), next to the ground truth. The four generic networks break the arm apart, with the upper links scattered and shaded dark blue for large error. Rodrigues keeps the arm in one piece, with blue shading on the upper arm and the hand hanging apart from the wrist. Ours matches the ground truth. Color scale: fitting error (MSE), log scale from 3.00e-07 to 3.41e-01.">
-            <figcaption><strong>Kinematics Extrapolation on Franka.</strong> Generic networks break the arm apart and the Rodrigues operator misplaces the hand, while our Neural Screw Operator reproduces the ground truth.</figcaption>
-          </figure>
-          <figure class="figure-card" data-robot="stretch">
-            <img src="static/images/fk-extrapolation-stretch.webp" srcset="static/images/fk-extrapolation-stretch-1200.webp 1200w, static/images/fk-extrapolation-stretch.webp 2400w" sizes="(max-width: 1318px) calc(100vw - 118px), 1200px" decoding="async" width="2400" height="568" loading="lazy" alt="The Stretch mobile manipulator at one configuration outside the training range, as predicted by MLP, GCN, Transformer, Body Transformer (BoT), Rodrigues and Screw (ours), next to the ground truth. The four generic networks misplace the wrist and gripper, shaded dark blue; for GCN, Transformer and BoT they float apart from the arm. Rodrigues and ours keep the robot in one piece, Rodrigues with blue shading on the gripper and ours with fainter shading. Color scale: fitting error (MSE), log scale from 3.00e-07 to 2.47e-01.">
-            <figcaption><strong>Kinematics Extrapolation on Stretch.</strong> Generic networks misplace the wrist and gripper. The Rodrigues operator and our Neural Screw Operator both stay close to the ground truth, ours with the lower error (7.0×10<sup>−6</sup> against 9.7×10<sup>−5</sup>).</figcaption>
+            <img src="static/images/fk-franka.webp" srcset="static/images/fk-franka-1200.webp 1200w, static/images/fk-franka.webp 2400w" sizes="(max-width: 1318px) calc(100vw - 118px), 1200px" decoding="async" width="2400" height="449" loading="lazy" alt="The Franka arm on its fixed base at one test configuration beyond the training range, as predicted by MLP, GCN, Transformer, Body Transformer, Rodrigues and Screw (ours), next to the ground truth, in an arched pose with the gripper pointing down. Each link is moved by its pose error and colored by that error on a log scale, from pale cream to violet (0.34). The MLP, GCN, Transformer and Body Transformer arms are violet-blue and fall apart: the lower arm stays on the base, folded or twisted, while the upper links, hand and fingers float as separate pieces above it; the MLP hand is cut at the top edge. The Rodrigues arm keeps the ground-truth shape, with a light blue tint on the upper arm and hand and the gripper slightly offset; ours is near white and matches the grey ground truth.">
+            <div class="fk-metric" role="img" aria-label="Test MSE beyond the training range, mean of five seeds: Ours (screw) 4.7e-06; Rodrigues 4.5e-05; Best generic: Transformer 3.2e-02">
+              <p class="fk-metric-title">Test MSE beyond the training range (mean of five seeds, log scale; lower is better)</p>
+              <div class="fk-row is-ours" aria-hidden="true"><span class="fk-name">Ours (screw)</span><span class="fk-track"><i style="width:26.7%"></i></span><span class="fk-val">4.7×10<sup>−6</sup></span></div>
+              <div class="fk-row m-rod" aria-hidden="true"><span class="fk-name">Rodrigues</span><span class="fk-track"><i style="width:36.5%"></i></span><span class="fk-val">4.5×10<sup>−5</sup></span></div>
+              <div class="fk-row m-gen" aria-hidden="true"><span class="fk-name">Best generic: Transformer</span><span class="fk-track"><i style="width:65.1%"></i></span><span class="fk-val">3.2×10<sup>−2</sup></span></div>
+            </div>
+            <figcaption><strong>Out-of-range kinematics extrapolation on Franka.</strong> Generic networks break the arm apart and the Rodrigues operator misplaces the hand, while our Neural Screw Operator reproduces the ground truth.</figcaption>
           </figure>
         </div>
         <h3 class="subsection-title">Denoising efficiency</h3>
         <figure class="viewer-shell">
           <div id="denoising"></div>
-          <figcaption><strong>Denoising with the Latent Body Schema.</strong> Our model denoises an action chunk in fewer steps than Diffusion Policy's U-Net and a Rodrigues Network of the same size that read the same patch tokens.</figcaption>
+          <figcaption><strong>Fast denoising convergence.</strong> Clean-action estimates across 100 DDPM steps for three size-matched models reading the same patch tokens. BSP drops below 2° within 5 iterations—6–⁠7× earlier than Diffusion Policy.</figcaption>
         </figure>
         <noscript><p class="noscript-message">The denoising viewer needs JavaScript.</p></noscript>
         <h3 class="subsection-title">Body-queried vision</h3>
         <figure class="viewer-shell">
           <div id="sensitivity"></div>
-          <figcaption><strong>Body-Queried Visual Sensitivity.</strong> We visualize what the denoiser reads. In our model, compact, task- and joint-specific visual representations emerge without spatial supervision: manipulation-related parts focus only on the task-relevant object, while body-pose and locomotion joints watch more of the environment. In a U-Net that cross-attends to the same patch tokens, every command reads nearly the same map. Each map is normalized to its own maximum.</figcaption>
+          <figcaption><strong>Emergent body-part visual readouts.</strong> Per-joint gradient sensitivity on the same patch tokens (normalized per map). Without spatial supervision, BSP's upper body locks onto the target object while the base reads the surrounding scene; Diffusion Policy collapses onto one shared map.</figcaption>
         </figure>
         <noscript><p class="noscript-message">The sensitivity viewer needs JavaScript.</p></noscript>
+        <figure class="figure-card blanking-card">
+          <img src="static/images/blanking-lpbt.webp" srcset="static/images/blanking-lpbt-1200.webp 1200w, static/images/blanking-lpbt.webp 2480w" sizes="(max-width: 1318px) calc(100vw - 118px), 1200px" decoding="async" width="2480" height="860" loading="lazy" alt="Left: one LPBT frame with the box's patches blanked, and with the scene blanked. Right: bar charts of how far the right-hand and walking commands move, as a multiple of blanking as many random patches. BSP: right hand 6.1 for the box and 1.4 for the scene; walking 0.8 for the box and 2.7 for the scene. Rodrigues Network: right hand 2.2 and 0.6, walking 2.5 and 1.2. Diffusion Policy: right hand 1.3 and 0.6, walking 1.2 and 1.4.">
+          <figcaption><strong>The readouts are causal.</strong> While the G1 carries the box and turns in place (LPBT), we blank the box or the scene and measure how far each command moves, as a multiple of blanking as many random patches. BSP's right hand reacts to the box (6.1×) and its walking command to the scene (2.7×); Diffusion Policy's commands stay near the random level.</figcaption>
+        </figure>
       </div>
     </section>
 
     <section class="section results-section" id="results" aria-labelledby="results-title">
       <div class="container">
         <div class="section-heading has-text-centered"><h2 id="results-title">Results</h2></div>
-        <h3 class="subsection-title">Simulation</h3>
+        <h3 class="subsection-title">SIMPLE</h3>
+        <figure class="viewer-shell score-shell">
+          <div class="score-wrap">
+            <table class="score-table">
+              <thead><tr><th scope="col">Method</th><th scope="col" class="kind">Type</th><th scope="col">Params</th><th scope="col">ms / chunk</th><th scope="col" class="bar-cell">Successes of 270</th></tr></thead>
+              <tbody>
+                <tr class="is-ours"><th scope="row">BSP (ours)</th><td class="kind">IL</td><td>35.0M</td><td>13.9</td><td class="bar-cell"><span class="score-bar"><span class="track"><span class="fill" style="width:81.9%"></span></span><b>221</b></span></td></tr>
+                <tr class=""><th scope="row">Ψ<sub>0</sub></th><td class="kind">VLA</td><td>2.63B</td><td>148.2</td><td class="bar-cell"><span class="score-bar"><span class="track"><span class="fill" style="width:81.5%"></span></span><b>220</b></span></td></tr>
+                <tr class=""><th scope="row">Patch Policy</th><td class="kind">IL</td><td>34.9M</td><td>441.4</td><td class="bar-cell"><span class="score-bar"><span class="track"><span class="fill" style="width:65.6%"></span></span><b>177</b></span></td></tr>
+                <tr class=""><th scope="row">DreamZero</th><td class="kind">WAM</td><td>22.9B</td><td>4026.5</td><td class="bar-cell"><span class="score-bar"><span class="track"><span class="fill" style="width:61.9%"></span></span><b>167</b></span></td></tr>
+                <tr class=""><th scope="row">GR00T N1.6</th><td class="kind">VLA</td><td>3.29B</td><td>73.5</td><td class="bar-cell"><span class="score-bar"><span class="track"><span class="fill" style="width:48.1%"></span></span><b>130</b></span></td></tr>
+                <tr class="m-rod"><th scope="row">Rodrigues Network</th><td class="kind">IL</td><td>61.5M</td><td>477.8</td><td class="bar-cell"><span class="score-bar"><span class="track"><span class="fill" style="width:45.6%"></span></span><b>123</b></span></td></tr>
+                <tr class=""><th scope="row">π<sub>0.5</sub></th><td class="kind">VLA</td><td>3.62B</td><td>77.7</td><td class="bar-cell"><span class="score-bar"><span class="track"><span class="fill" style="width:44.8%"></span></span><b>121</b></span></td></tr>
+                <tr class="m-dp"><th scope="row">Diffusion Policy</th><td class="kind">IL</td><td>84.3M</td><td>394.0</td><td class="bar-cell"><span class="score-bar"><span class="track"><span class="fill" style="width:41.1%"></span></span><b>111</b></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figcaption>All nine SIMPLE tasks, three levels, 10 episodes each. Params: the whole model as deployed. Time: ms per action chunk on an RTX 6000 Ada. IL: imitation learning · VLA: vision–language–action · WAM: world-action model.</figcaption>
+        </figure>
         <figure class="viewer-shell">
           <div class="viewer-topbar rollout-topbar">
             <div class="task-tabs" id="rollout-tasks" role="tablist" aria-label="Simulation task"></div>
@@ -140,27 +173,72 @@
             <p class="rollout-caption" id="rollout-caption"></p>
             <div class="rollout-grid" id="rollout-grid"></div>
           </div>
-          <figcaption>Nine whole-body tasks from the <a href="https://psi-lab.ai/SIMPLE/" target="_blank" rel="noopener">SIMPLE G1 benchmark</a>. Every method runs the same 30 episodes per task.</figcaption>
+          <figcaption>Nine whole-body tasks from the <a href="https://psi-lab.ai/SIMPLE/" target="_blank" rel="noopener">SIMPLE G1 benchmark</a> (30 fixed episodes per task). Select a task and difficulty level (L0–L2) to compare rollouts.</figcaption>
         </figure>
         <noscript><p class="noscript-message">The rollout videos need JavaScript.</p></noscript>
+        <h3 class="subsection-title fetch-title">MS-HAB</h3>
+        <figure class="viewer-shell fetch-shell">
+          <div class="fetch-photos">
+            <figure class="fetch-photo"><img src="static/images/fetch-open-fridge.webp" width="960" height="640" loading="lazy" decoding="async" alt="Ray-traced view of the Fetch robot in a ReplicaCAD apartment, its arm reaching into a fridge whose door it is opening"><figcaption>Move &amp; Open Fridge</figcaption></figure>
+            <figure class="fetch-photo"><img src="static/images/fetch-close-fridge.webp" width="960" height="640" loading="lazy" decoding="async" alt="Ray-traced view of the Fetch robot beside a wide-open fridge door, about to push it closed"><figcaption>Move &amp; Close Fridge</figcaption></figure>
+            <figure class="fetch-photo"><img src="static/images/fetch-place.webp" width="960" height="640" loading="lazy" decoding="async" alt="Ray-traced view of the Fetch robot placing a bowl on a table"><figcaption>Move &amp; Place</figcaption></figure>
+          </div>
+          <div class="score-wrap inner-score">
+            <table class="score-table">
+              <thead><tr><th scope="col">Method</th><th scope="col">Params</th><th scope="col">Open fridge</th><th scope="col">Close fridge</th><th scope="col">Place</th></tr></thead>
+              <tbody>
+                <tr class="is-ours"><th scope="row">BSP (ours)</th><td>47.4M</td><td>34.4 ± 3.6</td><td>20.6 ± 1.6</td><td>16.5 ± 1.6</td></tr>
+                <tr><th scope="row">π<sub>0.5</sub></th><td>3.62B</td><td>33.4 ± 1.2</td><td>11.4 ± 0.8</td><td>13.3 ± 1.3</td></tr>
+                <tr class="m-rod"><th scope="row">Rodrigues Network</th><td>47.2M</td><td>18.2 ± 0.6</td><td>9.8 ± 1.9</td><td>9.3 ± 2.3</td></tr>
+                <tr class="m-dp"><th scope="row">Diffusion Policy</th><td>47.5M</td><td>18.7 ± 1.9</td><td>13.2 ± 0.3</td><td>6.5 ± 0.4</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figcaption>Three ManiSkill-HAB SetTable subtasks on the Fetch mobile manipulator, which sees through a head and a hand camera. Success rate (%), mean ± standard deviation over three training seeds, 1,008 episodes per seed. BSP leads the size-matched Rodrigues Network by 1.8–2.1× on every subtask.</figcaption>
+        </figure>
+
         <h3 class="subsection-title real-world-title">Real world</h3>
         <figure class="viewer-shell real-world-shell">
           <div class="rollout-grid real-world-grid" id="real-grid">
             <figure class="rollout-tile is-ours">
+              <span class="speed-badge" title="Played at real-time speed">1×</span>
               <video muted loop playsinline preload="metadata" poster="static/videos/real/trash-bin-poster.webp" data-src="static/videos/real/trash-bin.mp4" aria-label="BSP on the real G1, trash-bin task: the robot picks up the item, opens the bin with a foot and throws the item in"></video>
               <figcaption><span class="rollout-name">Pedal Trash Bin</span><span class="rollout-badge success">Success</span></figcaption>
-              <p class="rollout-count real-world-desc">Grasp · Open Bin · Throw</p>
+              <p class="rollout-count real-world-desc">Grasp · Open Bin · Throw<span class="trial-count">8 / 10 trials</span></p>
             </figure>
             <figure class="rollout-tile is-ours">
+              <span class="speed-badge" title="Played at real-time speed">1×</span>
               <video muted loop playsinline preload="metadata" poster="static/videos/real/trolley-poster.webp" data-src="static/videos/real/trolley.mp4" aria-label="BSP on the real G1, trolley task: the robot grasps the handle and pushes the trolley forward"></video>
               <figcaption><span class="rollout-name">Push Trolley</span><span class="rollout-badge success">Success</span></figcaption>
-              <p class="rollout-count real-world-desc">Loco. · Grasp · Push</p>
+              <p class="rollout-count real-world-desc">Walk · Grasp · Push<span class="trial-count">8 / 10 trials</span></p>
             </figure>
           </div>
+          <div class="score-wrap inner-score">
+            <table class="score-table">
+              <thead><tr><th scope="col">Method</th><th scope="col">Params</th><th scope="col">Push trolley</th><th scope="col">Pedal trash bin</th><th scope="col" class="bar-cell">Successes of 20</th></tr></thead>
+              <tbody>
+                <tr class="is-ours"><th scope="row">BSP (ours)</th><td>48.3M</td><td>8</td><td>8</td><td class="bar-cell"><span class="score-bar"><span class="track"><span class="fill" style="width:80.0%"></span></span><b>16</b></span></td></tr>
+                <tr class=""><th scope="row">Ψ<sub>0</sub></th><td>2.63B</td><td>7</td><td>6</td><td class="bar-cell"><span class="score-bar"><span class="track"><span class="fill" style="width:65.0%"></span></span><b>13</b></span></td></tr>
+                <tr class="m-dp"><th scope="row">Diffusion Policy</th><td>84.4M</td><td>3</td><td>0</td><td class="bar-cell"><span class="score-bar"><span class="track"><span class="fill" style="width:15.0%"></span></span><b>3</b></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figcaption>Trained from 15 teleoperation demonstrations per task on a real Unitree G1 and deployed through the same HoloMotion tracking controller. Successes in 10 trials per task.</figcaption>
         </figure>
       </div>
     </section>
 
+    <section class="section bibtex-section" id="bibtex" aria-labelledby="bibtex-title">
+      <div class="container reading-width">
+        <div class="section-heading has-text-centered"><h2 id="bibtex-title">BibTeX</h2></div>
+        <div class="bibtex-box"><button class="bibtex-copy" type="button">Copy</button><pre><code id="bibtex-code">@article{zhang2026bsp,
+  title   = {Body Schema Policy: Body as the Vision--Action Interface for Efficient Robot Loco-Manipulation},
+  author  = {Zhang, Lechen and Chen, Chenyuan and Zhou, Muxin and He, Zewen and Nakamura, Yoshihiko},
+  journal = {arXiv preprint arXiv:2611.22713},
+  year    = {2026}
+}</code></pre></div>
+      </div>
+    </section>
   </main>
 
   <footer class="footer"><div class="container footer-inner"><p>Body Schema Policy</p><div><a href="#intro">Back to top ↑</a></div></div></footer>

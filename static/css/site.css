@@ -216,8 +216,7 @@ input[type="checkbox"], input[type="range"] { accent-color: var(--accent); }
   .figure-set .figure-card + .figure-card { margin-top: 0; }
   .figure-set:not(:has([value="g1"]:checked)) [data-robot="g1"],
   .figure-set:not(:has([value="fetch"]:checked)) [data-robot="fetch"],
-  .figure-set:not(:has([value="franka"]:checked)) [data-robot="franka"],
-  .figure-set:not(:has([value="stretch"]:checked)) [data-robot="stretch"] { display: none; }
+  .figure-set:not(:has([value="franka"]:checked)) [data-robot="franka"] { display: none; }
 }
 .real-world-title + .real-world-shell { margin-top: 14px; }
 .rollout-grid.real-world-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* two wide tiles; outranks the four-column grid rule below */
@@ -246,21 +245,33 @@ a.rollout-name:hover, a.rollout-name:focus-visible { text-decoration-color: var(
 .rollout-count { font-family: var(--ui-font); font-size: 14px; color: var(--muted); margin-top: 2px; }
 .sensitivity-player { position: relative; padding: 22px 25px 0; font-family: var(--ui-font); }
 .sensitivity-player .episode-status, .denoising-player .episode-status { min-height: 22px; margin: 0; padding-top: 3px; font-size: 14px; line-height: 19px; }
-/* One row per task: its name, BSP's three parts, a gap, two parts of the U-Net on the same tokens. The two head rows use the same columns. */
-.sensitivity-grid { display: grid; gap: 14px; }
-.sensitivity-row { display: grid; grid-template-columns: 150px repeat(3, minmax(0, 1fr)) 12px repeat(2, minmax(0, 1fr)); gap: 0 14px; align-items: center; }
-.sensitivity-row.is-head { align-items: end; }
-.sensitivity-row.is-head + .is-head { margin-top: -7px; }
-.group-title.is-own { grid-column: span 3; }
-.group-title.is-baseline { grid-column: -3 / -1; grid-row: 1; }
-/* The play button heads the task names, on the group titles' line; its negative margins keep that line's height */
-/* The toggle hangs at the card's top-right corner at the same offsets as the denoising toggle, out of the title row's flow */
-.sensitivity-row.is-head .viewer-play { position: absolute; top: 14px; right: 25px; margin: 0; }   /* 1 px card border: lands at 15 / 26 */
-.group-title, .series-name, .task-name { font-size: 16px; font-weight: 650; line-height: 1.4; color: #3f4b5b; }
-.group-title.is-own, .series-name.is-ours { color: var(--accent); }
+/* One block per task: its name over its group of part columns, with a rule under it, the part names, then one row per
+   model: its name in the left column and one panel per part. The script sets --parts and --models from the data. Where
+   the card holds every task's group in one row with panels at least --paired-min wide, the script adds .is-paired: the
+   blocks stand side by side as one table, the models' names once in the left column (.sensitivity-models), and the
+   rows line up across the blocks (subgrid); --paired-columns and each block's --paired-column come from the script.
+   Two groups are --group-spacer plus two tile gaps apart (22 px). Otherwise the blocks are stacked, each with its own
+   names' column. The play button sits in the top-left corner, above the names (on a phone, at the top right). */
+.sensitivity-grid { --parts: 4; --models: 3; --label-column: 120px; --tile-gap: 6px; --group-spacer: 10px; --paired-min: 90px; display: grid; gap: 24px; }
+.sensitivity-models { display: none; }
+.sensitivity-task { display: grid; grid-template-columns: var(--label-column) repeat(var(--parts), minmax(0, var(--stacked-max, 140px))); gap: var(--tile-gap); align-items: center; min-width: 0; }
+.sensitivity-grid:not(.is-paired) > .sensitivity-task { justify-content: center; }   /* stacked: tiles at most 140 px, the group centred */
+.sensitivity-task > .task-name { grid-column: 2 / -1; padding-bottom: 5px; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 20px; text-align: center; }
+.sensitivity-grid.is-paired { grid-template-columns: var(--paired-columns); grid-template-rows: auto auto repeat(var(--models), auto); gap: var(--tile-gap); }
+.sensitivity-grid.is-paired > .sensitivity-models { display: grid; grid-column: 1; grid-row: 1 / -1; grid-template-rows: subgrid; align-items: center; }
+.sensitivity-models > .sensitivity-corner { grid-row: span 2; }
+.sensitivity-grid.is-paired > .sensitivity-task { grid-column: var(--paired-column); grid-row: 1 / -1; grid-template-columns: subgrid; grid-template-rows: subgrid; }
+.sensitivity-grid.is-paired > .sensitivity-task > .task-name { grid-column: 1 / -1; }
+.sensitivity-grid.is-paired > .sensitivity-task > .sensitivity-corner, .sensitivity-grid.is-paired > .sensitivity-task > .model-name { display: none; }
+/* Header 26 + 6 + 18 px: the 36 px button stands centred on it */
+.sensitivity-player > .viewer-play { position: absolute; top: 29px; left: 25px; margin: 0; }
+.model-name, .series-name, .task-name { margin: 0; font-size: 15px; font-weight: 650; line-height: 1.35; color: #3f4b5b; }
+.model-name.is-ours { color: var(--accent); }
+/* The part names share one row, so a name that takes two lines leaves the others level with it */
+.series-name { align-self: end; min-width: 0; font-size: 13px; font-weight: 600; line-height: 18px; text-align: center; color: #4e5b6b; }
 .sensitivity-panel { margin: 0; min-width: 0; }
 .sensitivity-panel .map-canvas { cursor: default; }
-.sensitivity-panel.is-ours .episode-media { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sensitivity-panel.is-ours .episode-media { outline: 2px solid var(--accent); outline-offset: 1px; }
 .denoising-player { position: relative; padding: 18px 25px 0; font-family: var(--ui-font); }
 /* The loop's title: the iteration on show. It keeps its line while the steps load. */
 .denoising-title { min-height: 28px; margin-bottom: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 19px; line-height: 28px; color: #293543; text-align: center; }
@@ -280,11 +291,11 @@ a.rollout-name:hover, a.rollout-name:focus-visible { text-decoration-color: var(
 .denoising-error .error-label { margin-right: 6px; color: #576574; }
 /* No error before the steps load */
 .denoising-error.is-off { visibility: hidden; }
-/* One colour per model, shared by the key beside its name and its curve. Ours takes the darker accent, which stays
-   apart from the left arm's blue in the panels. */
-.arm-0 { color: var(--accent-dark); }
-.arm-1 { color: #898781; }
-.arm-2 { color: #52514e; }
+/* One colour per model, by its id in the data, shared by the key beside its name and its curve. Ours takes the darker
+   accent, which stays apart from the left arm's blue in the panels. */
+.arm-bsp { color: var(--accent-dark); }
+.arm-unetmatch { color: #898781; }
+.arm-rodxa { color: #52514e; }
 /* The key is as tall as the name and hangs in its left padding, so a name that wraps stays aligned */
 .arm-key { display: inline-block; width: 17px; height: 1em; margin: 0 9px 0 -26px; border-radius: 3px; background: currentColor; vertical-align: -.15em; }
 /* The demonstration has no curve, so no key */
@@ -303,7 +314,7 @@ a.rollout-name:hover, a.rollout-name:focus-visible { text-decoration-color: var(
 .denoising-chart .grid { stroke: #e3e9f0; }
 .denoising-chart .axis { stroke: #abb8c8; }
 .denoising-chart .curve { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
-.denoising-chart .curve.arm-0 { stroke-width: 2.8; }
+.denoising-chart .curve.is-ours { stroke-width: 2.8; }
 .denoising-chart .curve-label { fill: currentColor; font-weight: 600; }
 .denoising-chart .cursor { stroke: var(--accent-dark); opacity: .5; }
 .denoising-chart .cursor-dot { fill: currentColor; stroke: var(--surface); stroke-width: 1.5; }
@@ -393,17 +404,8 @@ pre { background: #e5ebf3; color: #485d75; padding: 24px 28px; border-radius: 8p
   .rollout-tile figcaption { flex-wrap: wrap; font-size: 13px; }
   .sensitivity-player { padding: 16px 16px 0; }
   .sensitivity-player .episode-status, .denoising-player .episode-status { min-height: 18px; }
-  .sensitivity-row { grid-template-columns: repeat(3, minmax(0, 1fr)) 2px repeat(2, minmax(0, 1fr)); gap: 0 8px; }
-  .sensitivity-row .task-name { grid-column: 1 / -1; margin-bottom: 6px; font-size: 14px; }
-  .sensitivity-row.is-head .task-name { display: none; }
-  .group-title { font-size: 13px; line-height: 1.35; }
-  /* The names shrink with a very narrow screen, and the last one may reach left of its column rather than out of the card */
-  .series-name { font-size: min(10px, 2.9vw); line-height: 1.35; }
-  .series-name:last-child { justify-self: end; text-align: right; }
-  .sensitivity-panel.is-ours .episode-media { outline-offset: 1px; }
-  /* No column for the task names: the play button takes a line of its own above the group titles */
-  .sensitivity-row.is-head .viewer-play { position: static; grid-column: 1 / -1; grid-row: 1; justify-self: end; margin: 0 0 6px; }
-  .group-title.is-baseline { grid-row: 2; }
+  .sensitivity-grid { gap: 22px; }
+  .sensitivity-player > .viewer-play { top: 25px; left: 16px; }   /* the 32 px button on the 50 px header */
   .denoising-player { padding: 12px 16px 0; }
   .denoising-title { margin-bottom: 6px; font-size: 15px; }
   .denoising-legend { gap: 5px 16px; font-size: 13px; }
@@ -429,7 +431,97 @@ pre { background: #e5ebf3; color: #485d75; padding: 24px 28px; border-radius: 8p
   .footer-inner > div { gap: 22px; }
   .desktop-break { display: none; }
 }
+/* On a phone each model's name takes the line above its row of panels, under the one row of part names; a part name may
+   take two lines. The play button moves to the card's top right, beside the first task's name. */
+@media (max-width: 480px) {
+  .sensitivity-task { grid-template-columns: repeat(var(--parts), minmax(0, 1fr)); gap: 0 6px; align-items: end; }
+  .sensitivity-task > .task-name { grid-column: 1 / -1; margin-bottom: 8px; padding-bottom: 0; border-bottom: 0; font-size: 14px; line-height: 1.4; text-align: left; }
+  .sensitivity-task:first-of-type > .task-name { min-height: 32px; padding-right: 44px; }
+  .sensitivity-task > .sensitivity-corner { display: none; }
+  .sensitivity-task > .model-name { grid-column: 1 / -1; margin: 10px 0 2px; font-size: 13px; }
+  .sensitivity-task > .series-name + .model-name { margin-top: 4px; }
+  .series-name { font-size: 12px; line-height: 1.25; text-align: left; overflow-wrap: anywhere; }
+  .sensitivity-player > .viewer-play { top: 12px; right: 16px; left: auto; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+/* ===== website_v2 (28 Nov): the supplement's model colours; hero reel; stat cards; score tables; FK error bars; Fetch; blanking; BibTeX ===== */
+:root { --c-bsp: #c8501a; --c-rod: #0e8c80; --c-dp: #8c8c8c; --c-other: #b7c2cf; }
+.rollout-tile.is-ours video, .sensitivity-panel.is-ours .episode-media, .denoising-panel.is-ours .episode-media { outline-color: var(--c-bsp); }
+.rollout-tile.is-ours .rollout-name, .model-name.is-ours, .denoising-panel.is-ours figcaption { color: var(--c-bsp); }
+.arm-bsp { color: var(--c-bsp); } .arm-rodxa { color: var(--c-rod); } .arm-unetmatch { color: var(--c-dp); }
+.denoising-chart .mark { stroke: #7b8794; stroke-dasharray: 3 3; }
+.denoising-chart .mark-label { fill: #66717e; font-size: .85em; }
+a.resource-button { background: var(--button-blue); border: 1px solid var(--button-blue); color: #fff; }
+a.resource-button:hover, a.resource-button:focus-visible { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+a.resource-button > span:last-child { color: #d9e8fa; }
+.publication-links .code-icon { font-weight: 700; }
+.hero-reel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 1060px; margin: 34px auto 0; }
+.reel-clip { position: relative; margin: 0; overflow: hidden; border-radius: 12px; background: #0d1420; box-shadow: 0 10px 30px #07296a1f; }
+.reel-clip video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.reel-clip figcaption { position: absolute; inset: auto 0 0 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 26px 14px 11px; background: linear-gradient(#0000, #000b); color: #fff; font-family: var(--ui-font); font-size: 16px; font-weight: 600; text-align: left; }
+.reel-score { flex-shrink: 0; font-size: 13px; background: #ffffff2b; border: 1px solid #ffffff59; border-radius: 20px; padding: 2px 10px; }
+.reel-note { margin-top: 11px; font-family: var(--ui-font); font-size: 15px; color: var(--muted); }
+.stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 1060px; margin: 30px auto 0; }
+.stat-card { padding: 18px 20px 16px; text-align: left; background: #fff; border: 1px solid #d0dae6; border-radius: 12px; box-shadow: 0 8px 35px #0355ac07; }
+.stat-value { color: var(--c-bsp); font-size: 40px; font-weight: 600; line-height: 1.1; letter-spacing: -.5px; }
+.stat-label { margin-top: 6px; color: var(--ink); font-size: 17px; line-height: 1.4; }
+.stat-detail { margin-top: 8px; color: var(--muted); font-family: var(--ui-font); font-size: 13px; line-height: 1.5; }
+.score-shell { margin-bottom: 18px; }
+.score-wrap { overflow-x: auto; padding: 18px 26px 4px; }
+.score-wrap.inner-score { padding-top: 4px; }
+.score-table { width: 100%; border-collapse: collapse; font-family: var(--ui-font); font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.score-table th, .score-table td { padding: 7px 10px; border-bottom: 1px solid #e6eaf0; text-align: right; white-space: nowrap; vertical-align: middle; }
+.score-table thead th { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .3px; border-bottom-color: #cfd8e3; }
+.score-table th:first-child { padding-left: 0; text-align: left; font-weight: 600; }
+.score-table .kind { color: var(--muted); font-size: 13px; }
+.score-table tbody tr:last-child th, .score-table tbody tr:last-child td { border-bottom: 0; }
+.score-table tr.is-ours th, .score-table tr.is-ours td { color: var(--c-bsp); font-weight: 700; }
+.score-table .bar-cell { width: 42%; min-width: 180px; text-align: left; }
+.score-bar { display: flex; align-items: center; gap: 10px; }
+.score-bar .track { flex: 1; height: 12px; overflow: hidden; background: #eef2f6; border-radius: 3px; }
+.score-bar .fill { display: block; height: 100%; background: var(--c-other); }
+.score-bar b { min-width: 2.2em; text-align: right; font-weight: 600; }
+tr.is-ours .score-bar .fill { background: var(--c-bsp); } tr.m-rod .score-bar .fill { background: var(--c-rod); } tr.m-dp .score-bar .fill { background: var(--c-dp); }
+.score-shell > figcaption { padding-top: 12px; }
+.trial-count { float: right; color: var(--c-bsp); font-weight: 600; }
+.fetch-title { margin-top: 44px; }
+.fetch-title + .fetch-shell { margin-top: 14px; }
+.fetch-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 22px 26px 10px; }
+.fetch-photo { margin: 0; }
+.fetch-photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; }
+.fetch-photo figcaption { margin-top: 7px; color: var(--ink); font-family: var(--ui-font); font-size: 14px; font-weight: 600; text-align: left; }
+.fk-metric { max-width: 660px; margin: 14px auto 6px; font-family: var(--ui-font); font-size: 13px; color: var(--ink); }
+.fk-metric-title { margin-bottom: 4px; color: var(--muted); font-size: 12px; text-align: center; }
+.fk-row { display: grid; grid-template-columns: 13em minmax(0, 1fr) 6.5em; align-items: center; gap: 10px; margin-top: 4px; }
+.fk-name { text-align: right; } .fk-val { font-variant-numeric: tabular-nums; }
+.fk-track { height: 10px; overflow: hidden; background: #eef2f6; border-radius: 3px; }
+.fk-track i { display: block; height: 100%; background: var(--c-other); }
+.fk-row.is-ours { color: var(--c-bsp); font-weight: 600; } .fk-row.is-ours i { background: var(--c-bsp); } .fk-row.m-rod i { background: var(--c-rod); }
+.blanking-card { margin-top: 18px; }
+.blanking-card img { display: block; width: 100%; height: auto; }
+.blanking-card figcaption { margin-top: 12px; }
+.bibtex-section { padding-top: 8px; }
+.bibtex-box { position: relative; background: #f4f7fb; border: 1px solid #d0dae6; border-radius: 10px; }
+.bibtex-box pre { margin: 0; padding: 18px 20px; overflow-x: auto; background: transparent; color: var(--ink); font-size: 13.5px; line-height: 1.6; white-space: pre; }
+.bibtex-copy { position: absolute; top: 10px; right: 10px; padding: 4px 12px; border: 1px solid #b5c7db; border-radius: 6px; background: #fff; color: var(--accent-dark); font-family: var(--ui-font); font-size: 13px; cursor: pointer; }
+.bibtex-copy:hover { background: var(--accent-wash); }
+@media (max-width: 760px) {
+  .stat-row { grid-template-columns: 1fr; gap: 10px; }
+  .stat-value { font-size: 32px; }
+  .fetch-photos { grid-template-columns: 1fr; padding: 14px 16px 6px; }
+  .score-wrap { padding: 12px 16px 4px; }
+  .fk-row { grid-template-columns: 8.5em minmax(0, 1fr) 5.6em; gap: 7px; font-size: 12px; }
+}
+@media (max-width: 560px) {
+  .hero-reel { grid-template-columns: 1fr; gap: 10px; }
+  .reel-clip figcaption { font-size: 14px; }
+}
+
+/* 1x badge on the real-robot clips (owner, 28 Nov) */
+.reel-clip, .real-world-grid .rollout-tile { position: relative; }
+.speed-badge { position: absolute; top: 10px; right: 10px; z-index: 2; padding: 2px 9px; border-radius: 10px; background: #0d1420b3; color: #fff; font-family: var(--ui-font); font-size: 13px; font-weight: 700; letter-spacing: .02em; pointer-events: none; }
+@media (max-width: 640px) { .speed-badge { top: 7px; right: 7px; font-size: 11px; padding: 1px 7px; } }

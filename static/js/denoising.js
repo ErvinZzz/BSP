@@ -17,6 +17,8 @@
                   demo: 0.3 * PT, demoAlpha: 0.95 };
   const FRAME = 75, HOLD = 10;                        // milliseconds a frame; a frame per iteration, then the last one held 0.75 s
   const FRAMES = data.iterations + HOLD;
+  const MARK = 5, DWELL = 13;                          // the loop stands on iteration MARK for DWELL frames (~1 s)
+  const toFrame = t => (t < MARK ? t : t < MARK + DWELL ? MARK - 1 : t - DWELL), toTick = f => (f < MARK ? f : f + DWELL);
   const SET = data.actions * data.points * 2;         // numbers in one chunk of skeletons
   const SHORT_NAME = { bsp: "ours", unetmatch: "DP", rodxa: "Rodrigues" };   // curve names on the chart
   const RANGE = [0.05, 50];                           // degrees on the chart's log axis; every curve lies inside
@@ -43,7 +45,7 @@
   icon.append(glyph); toggle.append(icon); head.append(title, toggle);
   const grid = node("div", "denoising-grid");
   const legend = node("div", "denoising-legend");
-  const chartTitle = node("p", "denoising-chart-title", "Whole-body error of the next action against the demonstration, log scale.");
+  const chartTitle = node("p", "denoising-chart-title", "Joint-command error of the next action: mean absolute difference from the demonstration over the 31 joint commands of the hands, arms and waist, log scale.");
   const chartHost = node("div", "denoising-chart");
   const chart = shape("svg", { role: "img" });
   chartHost.append(chart);
@@ -65,11 +67,12 @@
     grid.append(figure);
     return { canvas, context: canvas.getContext("2d") };
   }
-  const panels = data.arms.map((arm, i) => {
+  // Each model's colour and highlight follow its id and the data's "own" flag, not its place in the order.
+  const panels = data.arms.map(arm => {
     const error = node("span", "denoising-pill denoising-error is-off"), value = node("span");
-    error.title = "Whole-body error of the next action against the demonstration";
-    error.append(node("span", "error-label", "whole body"), value);
-    return { ...panel(i === 0 ? "denoising-panel is-ours" : "denoising-panel", `arm-${i}`, arm.label, error,
+    error.title = "Joint-command error of the next action against the demonstration";
+    error.append(node("span", "error-label", "error"), value);
+    return { ...panel(arm.own ? "denoising-panel is-ours" : "denoising-panel", `arm-${arm.id}`, arm.label, error,
                       `${arm.label}: its action estimate after each denoising iteration, over the head-camera view`), error, value };
   });
   // The fourth panel is what the estimates are scored against: the demonstration's own chunk, the same at every iteration.
@@ -139,7 +142,7 @@
       steps = { ...result, image: picture }; loading = false; status.textContent = "";
       panels.forEach((target, i) => target.canvas.setAttribute("aria-label",
         `${data.arms[i].label}: its action estimate after each of ${data.iterations} denoising iterations, over the head-camera view with the demonstration in white. `
-        + `Whole-body error of the next action after the last iteration: ${degrees(steps.body[i][data.iterations - 1])}.`));
+        + `Joint-command error of the next action after the last iteration: ${degrees(steps.body[i][data.iterations - 1])}.`));
       resize();
       sync();
     }).catch(error => {
@@ -229,23 +232,25 @@
                    shape("text", { x: x(k), y: bottom + 1.25 * em + 3.5, "text-anchor": "middle" }, String(k)));
     }
     chart.append(shape("text", { x: (left + right) / 2, y: height - 3, "text-anchor": "middle" }, "denoising iteration"));
-    const about = `Whole-body error of the next action against denoising iteration on ${task.label}, log scale.`;
+    chart.append(shape("line", { class: "mark", x1: x(MARK), x2: x(MARK), y1: top, y2: bottom }),
+                 shape("text", { class: "mark-label", x: x(MARK) + 5, y: top + 0.9 * em, "text-anchor": "start" }, `iteration ${MARK}`));
+    const about = `Joint-command error of the next action against denoising iteration on ${task.label}, log scale.`;
     chart.setAttribute("aria-label", about);
     if (!steps) return;
     const last = data.arms.map((arm, i) => `${arm.label} ${degrees(steps.body[i][data.iterations - 1])}`);
     chart.setAttribute("aria-label", `${about} After the last iteration: ${last.join(", ")}.`);
     data.arms.forEach((arm, i) => {
-      chart.append(shape("polyline", { class: `curve arm-${i}`, points: steps.body[i].map((value, j) => `${x(j + 1).toFixed(1)},${y(value).toFixed(1)}`).join(" ") }));
+      chart.append(shape("polyline", { class: `curve arm-${arm.id}${arm.own ? " is-ours" : ""}`, points: steps.body[i].map((value, j) => `${x(j + 1).toFixed(1)},${y(value).toFixed(1)}`).join(" ") }));
     });
     // Each curve is named at its right end, in its colour; names are pushed apart when two ends sit close.
     const ends = data.arms.map((arm, i) => ({ i, y: y(steps.body[i][data.iterations - 1]) })).sort((a, b) => a.y - b.y);
     for (let n = 1; n < ends.length; n++) ends[n].y = Math.max(ends[n].y, ends[n - 1].y + 1.15 * em);
     for (const end of ends) {
-      chart.append(shape("text", { class: `curve-label arm-${end.i}`, x: right + 10, y: end.y + 0.35 * em },
+      chart.append(shape("text", { class: `curve-label arm-${data.arms[end.i].id}`, x: right + 10, y: end.y + 0.35 * em },
                          SHORT_NAME[data.arms[end.i].id] || data.arms[end.i].label));
     }
     const line = shape("line", { class: "cursor", y1: top, y2: bottom });
-    const dots = data.arms.map((arm, i) => shape("circle", { class: `cursor-dot arm-${i}`, r: em < 12 ? 4 : 5 }));
+    const dots = data.arms.map(arm => shape("circle", { class: `cursor-dot arm-${arm.id}`, r: em < 12 ? 4 : 5 }));
     chart.append(line, ...dots);
     plot = { x, y, line, dots };
   }
@@ -254,7 +259,7 @@
   function animate(now) {
     if (previous !== null) clock += Math.min(now - previous, 250);
     previous = now;
-    frame = Math.floor(clock / FRAME) % FRAMES;
+    frame = toFrame(Math.floor(clock / FRAME) % (FRAMES + DWELL));
     // On the end hold the loop stands still, so the button shows play; a press then restarts the loop at once.
     if ((frame >= data.iterations) !== holding) { holding = !holding; paintGlyph(holding); }
     draw();
@@ -281,7 +286,7 @@
   // Shows iteration k and pauses on it.
   function hold(k) {
     frame = Math.max(1, Math.min(data.iterations, k)) - 1;
-    clock = frame * FRAME;
+    clock = toTick(frame) * FRAME;
     setPaused(true);
     draw();
   }
