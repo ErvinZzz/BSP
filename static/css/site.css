@@ -36,7 +36,7 @@ input, textarea, [contenteditable] { caret-color: auto; }
 .skip-link:focus { top: 10px; color: white; }
 .container { max-width: 1290px !important; width: calc(100% - 64px); }
 .reading-width { max-width: 1040px !important; }
-.site-header { position: sticky; top: 0; z-index: 30; background: rgba(226,237,249,.96); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(10,107,199,.1); }
+.site-header { position: sticky; top: 0; z-index: 30; background: rgba(226,237,249,.96); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(10,107,199,.1); }
 .navbar { min-height: 74px; background: transparent; font-family: var(--ui-font); font-size: 16px; }
 .navbar-brand { min-height: 74px; }
 .brand { padding-left: 0; gap: 11px; color: var(--accent-dark); font-family: "Roboto Slab", Georgia, serif; font-size: 19px; font-weight: 600; letter-spacing: -.45px; }

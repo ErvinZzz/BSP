@@ -20,14 +20,14 @@
     for (let c = 0; c < 3; c++) lut[b * 4 + c] = Math.round(stops[i][c] + (stops[i + 1][c] - stops[i][c]) * f);
     lut[b * 4 + 3] = 255;
   }
-  const patches = document.createElement("canvas");
-  patches.width = patches.height = data.patch_grid;
-  const patchContext = patches.getContext("2d");
-  const patchImage = patchContext.createImageData(data.patch_grid, data.patch_grid);
-  // A task's video frame is drawn here once, then copied under each of its panels.
-  const frame = document.createElement("canvas");
-  frame.width = frame.height = data.crop;
-  const frameContext = frame.getContext("2d");
+  // Safari may carry out a canvas-to-canvas copy later than the script asks for it, reading the source as it is by
+  // then. A scratch canvas shared by several panels would by then hold the last panel's map, and every panel would
+  // show that one map. So each panel has its own map canvas, and each task its own frame canvas.
+  function scratch(size) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    return canvas;
+  }
 
   function node(tag, className, text) {
     const result = document.createElement(tag);
@@ -69,6 +69,8 @@
 
   const rows = data.tasks.map((task, t) => {
     const row = { task, index: 0, maps: null, loading: false, blob: null, visible: false, videoCallback: null, animation: null, panels: [] };
+    row.frame = scratch(data.crop);   // the task's video frame is drawn here once, then copied under each of its panels
+    row.frameContext = row.frame.getContext("2d");
     const video = row.video = node("video", "episode-source");
     video.muted = true; video.loop = true; video.playsInline = true; video.preload = "auto";
     video.setAttribute("muted", ""); video.setAttribute("playsinline", "");
@@ -100,7 +102,9 @@
         media.append(canvas);
         figure.append(media);
         block.append(figure);
-        row.panels.push({ ctx: canvas.getContext("2d"), series: position.get(`${model.id}/${part.id}`) });
+        const patches = scratch(data.patch_grid), patchContext = patches.getContext("2d");
+        row.panels.push({ ctx: canvas.getContext("2d"), series: position.get(`${model.id}/${part.id}`),
+                          patches, patchContext, patchImage: patchContext.createImageData(data.patch_grid, data.patch_grid) });
       }
     }
     grid.append(block);
@@ -167,26 +171,26 @@
     });
   }
 
-  function drawPanel(ctx, map) {
-    const pixels = patchImage.data;
+  function drawPanel(panel, frame, map) {
+    const ctx = panel.ctx, pixels = panel.patchImage.data;
     for (let p = 0; p < 256; p++) {
       const b = map[p] * 4;
       pixels[p * 4] = lut[b]; pixels[p * 4 + 1] = lut[b + 1]; pixels[p * 4 + 2] = lut[b + 2]; pixels[p * 4 + 3] = lut[b + 3];
     }
-    patchContext.putImageData(patchImage, 0, 0);
+    panel.patchContext.putImageData(panel.patchImage, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.globalAlpha = 1;
     ctx.drawImage(frame, 0, 0);
     ctx.globalAlpha = 0.55;
-    ctx.drawImage(patches, 0, 0, data.crop, data.crop);
+    ctx.drawImage(panel.patches, 0, 0, data.crop, data.crop);
     ctx.globalAlpha = 1;
   }
 
   function draw(row) {
     if (!row.maps || row.video.readyState < 2 || row.video.seeking) return;
-    frameContext.drawImage(row.video, 0, 0, data.crop, data.crop);
+    row.frameContext.drawImage(row.video, 0, 0, data.crop, data.crop);
     const at = row.index * 256;
-    for (const panel of row.panels) drawPanel(panel.ctx, row.maps[panel.series].subarray(at, at + 256));
+    for (const panel of row.panels) drawPanel(panel, row.frame, row.maps[panel.series].subarray(at, at + 256));
   }
 
   function present(row, time) {
