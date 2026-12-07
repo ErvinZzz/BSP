@@ -3,10 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Body Schema Policy (BSP), a diffusion policy that organizes vision and action around the robot's body.">
+  <meta name="description" content="Body Schema Policy (BSP) is an imitation learning policy that organizes vision and action on the robot's kinematic tree, matching the Ψ0 humanoid foundation model with 75× fewer parameters.">
   <meta name="theme-color" content="#e2edf9">
   <meta name="referrer" content="no-referrer">
-  <title>Body Schema Policy</title>
+  <title>Body Schema Policy: Body as the Vision–Action Interface for Efficient Robot Loco-Manipulation</title>
+  <link rel="canonical" href="https://www.lechen-zhang.com/BSP/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Body Schema Policy: Body as the Vision–Action Interface for Efficient Robot Loco-Manipulation">
+  <meta property="og:description" content="An imitation learning policy that builds a latent body schema into the vision–action interface, matching the Ψ0 humanoid foundation model with 75× fewer parameters.">
+  <meta property="og:url" content="https://www.lechen-zhang.com/BSP/">
+  <meta property="og:image" content="https://www.lechen-zhang.com/BSP/static/images/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Body Schema Policy: the human body schema, the robot's latent body schema, and success rate against inference latency for eight policies.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="citation_title" content="Body Schema Policy: Body as the Vision-Action Interface for Efficient Robot Loco-Manipulation">
+  <meta name="citation_author" content="Zhang, Lechen">
+  <meta name="citation_author" content="Chen, Chenyuan">
+  <meta name="citation_author" content="Zhou, Muxin">
+  <meta name="citation_author" content="He, Zewen">
+  <meta name="citation_author" content="Nakamura, Yoshihiko">
+  <meta name="citation_publication_date" content="2026/11/17">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2611.22713">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": "Body Schema Policy: Body as the Vision–Action Interface for Efficient Robot Loco-Manipulation",
+    "name": "Body Schema Policy",
+    "alternateName": "BSP",
+    "author": [
+      {"@type": "Person", "name": "Lechen Zhang", "url": "https://www.lechen-zhang.com/", "sameAs": "https://orcid.org/0009-0004-8473-8025"},
+      {"@type": "Person", "name": "Chenyuan Chen"},
+      {"@type": "Person", "name": "Muxin Zhou"},
+      {"@type": "Person", "name": "Zewen He"},
+      {"@type": "Person", "name": "Yoshihiko Nakamura"}
+    ],
+    "sourceOrganization": {"@type": "CollegeOrUniversity", "name": "Mohamed bin Zayed University of Artificial Intelligence"},
+    "datePublished": "2026-11-17",
+    "url": "https://www.lechen-zhang.com/BSP/",
+    "image": "https://www.lechen-zhang.com/BSP/static/images/og.jpg",
+    "identifier": "https://doi.org/10.48550/arXiv.2611.22713",
+    "sameAs": ["https://arxiv.org/abs/2611.22713"],
+    "keywords": ["imitation learning", "humanoid robot", "whole-body loco-manipulation", "diffusion policy", "body schema", "Unitree G1"],
+    "abstract": "Currently, robots can learn whole-body loco-manipulation through scale: the strongest policies have billions of parameters and still need task-specific fine-tuning. Humans have limited processing capacity, yet learn and act efficiently through a body schema that organizes what they see and how they move. We introduce Body Schema Policy (BSP), an imitation learning policy that builds such a schema into the vision-action interface. Its latent body schema places joint and link tokens on the robot's kinematic tree, where learned screw motions carry features between links. Through body-queried vision, each body part retrieves its own visual evidence, which conditions the denoising of its actions. With this inductive bias, BSP returns an action chunk faster than any policy we compare. Compact, body-specific visual readouts also emerge without spatial supervision: manipulation commands depend strongly on task objects, while locomotion commands respond more broadly to the scene. On nine simulated Unitree G1 whole-body tasks, BSP matches the Ψ0 humanoid foundation model with 75× fewer parameters and nearly doubles Diffusion Policy's success. The same holds on a real G1 and a Fetch mobile manipulator."
+  }
+  </script>
   <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="static/css/bulma.min.css">
   <link rel="stylesheet" href="static/css/site.css?v=20261203">
