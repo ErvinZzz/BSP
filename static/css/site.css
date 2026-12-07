@@ -472,17 +472,17 @@ a.resource-button > span:last-child { color: #d9e8fa; }
 .stat-value { color: var(--c-bsp); font-size: 40px; font-weight: 600; line-height: 1.1; letter-spacing: -.5px; }
 .stat-label { margin-top: 6px; color: var(--ink); font-size: 17px; line-height: 1.4; }
 .stat-detail { margin-top: 8px; color: var(--muted); font-family: var(--ui-font); font-size: 13px; line-height: 1.5; }
-/* Collapsible abstract under the headline numbers. The text is in the HTML, so
-   search engines and agents read it while the panel is closed; #abstract links
-   and find-in-page open it. */
-.abstract-toggle { max-width: 1060px; margin: 22px auto 0; }
-.abstract-toggle > summary { display: inline-flex; align-items: center; gap: 10px; list-style: none; cursor: pointer; padding: 7px 18px; border: 1px solid #d0dae6; border-radius: 999px; background: #fff; box-shadow: 0 8px 35px #0355ac07; color: var(--accent-dark); font-family: var(--ui-font); font-size: 16px; font-weight: 500; }
-.abstract-toggle > summary::-webkit-details-marker { display: none; }
-.abstract-toggle > summary::after { content: ""; width: 7px; height: 7px; margin-top: -3px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .2s; }
-.abstract-toggle[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
-.abstract-toggle > summary:hover { border-color: var(--accent); }
-.abstract-toggle > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.abstract-toggle .abstract-copy { margin-top: 16px; padding: 20px 26px; background: #fff; border: 1px solid #d0dae6; border-radius: 12px; box-shadow: 0 8px 35px #0355ac07; color: var(--ink); font-size: 18px; line-height: 1.75; }
+/* Abstract: a fourth button in the Paper / Code / BibTeX row opens it right
+   under the row. The text is in the HTML, so search engines and agents read it
+   while it is closed; #abstract links open it, and without JS it stays open. */
+.abstract-button { background: var(--button-blue); border: 1px solid var(--button-blue); color: #fff; cursor: pointer; }
+.abstract-button:hover, .abstract-button:focus-visible { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+.abstract-button::after { content: ""; width: 7px; height: 7px; margin: -4px 0 0 2px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .2s; }
+.abstract-button[aria-expanded="true"]::after { margin-top: 3px; transform: rotate(-135deg); }
+html:not(.js) .abstract-button { display: none; }
+.abstract-panel { max-width: 1060px; margin: 22px auto 0; }
+.js .abstract-panel:not(.is-open) { display: none; }
+.abstract-panel .abstract-copy { padding: 20px 26px; background: #fff; border: 1px solid #d0dae6; border-radius: 12px; box-shadow: 0 8px 35px #0355ac07; color: var(--ink); font-size: 18px; line-height: 1.75; }
 .abstract-keywords { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .abstract-keywords .keywords-label { color: var(--muted); font-family: var(--ui-font); font-size: 13px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
 .abstract-keywords ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 9px 0 0; padding: 0; list-style: none; }
@@ -528,7 +528,7 @@ tr.is-ours .score-bar .fill { background: var(--c-bsp); } tr.m-rod .score-bar .f
 .bibtex-copy:hover { background: var(--accent-wash); }
 @media (max-width: 760px) {
   .stat-row { grid-template-columns: 1fr; gap: 10px; }
-  .abstract-toggle .abstract-copy { padding: 16px 18px; font-size: 16px; }
+  .abstract-panel .abstract-copy { padding: 16px 18px; font-size: 16px; }
   .stat-value { font-size: 32px; }
   .fetch-photos { grid-template-columns: 1fr; padding: 14px 16px 6px; }
   .score-wrap { padding: 12px 16px 4px; }

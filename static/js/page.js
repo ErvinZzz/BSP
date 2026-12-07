@@ -2,11 +2,19 @@
   "use strict";
   const byId = id => document.getElementById(id);
 
-  // Open the collapsible abstract when the page is opened at #abstract.
+  // Abstract button in the Paper / Code / BibTeX row; #abstract links open it.
   const abstract = byId("abstract");
-  const openAbstract = () => { if (abstract && location.hash === "#abstract") abstract.open = true; };
-  openAbstract();
-  window.addEventListener("hashchange", openAbstract);
+  const abstractButton = document.querySelector(".abstract-button");
+  const setAbstract = open => {
+    abstract.classList.toggle("is-open", open);
+    abstractButton.setAttribute("aria-expanded", String(open));
+  };
+  abstractButton.addEventListener("click", () => setAbstract(!abstract.classList.contains("is-open")));
+  const openFromHash = () => {
+    if (location.hash === "#abstract") { setAbstract(true); abstract.scrollIntoView({ block: "center" }); }
+  };
+  openFromHash();
+  window.addEventListener("hashchange", openFromHash);
 
   const burger = document.querySelector(".navbar-burger");
   burger.addEventListener("click", () => {
