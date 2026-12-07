@@ -45,15 +45,15 @@
     "image": "https://www.lechen-zhang.com/BSP/static/images/og.jpg",
     "identifier": "https://doi.org/10.48550/arXiv.2611.22713",
     "sameAs": ["https://arxiv.org/abs/2611.22713"],
-    "keywords": ["imitation learning", "humanoid robot", "whole-body loco-manipulation", "diffusion policy", "body schema", "Unitree G1"],
+    "keywords": ["imitation learning", "visuomotor policy", "body schema", "morphology-aware policy", "inductive bias", "representation learning", "kinematic tree", "screw theory", "diffusion policy"],
     "abstract": "Currently, robots can learn whole-body loco-manipulation through scale: the strongest policies have billions of parameters and still need task-specific fine-tuning. Humans have limited processing capacity, yet learn and act efficiently through a body schema that organizes what they see and how they move. We introduce Body Schema Policy (BSP), an imitation learning policy that builds such a schema into the vision-action interface. Its latent body schema places joint and link tokens on the robot's kinematic tree, where learned screw motions carry features between links. Through body-queried vision, each body part retrieves its own visual evidence, which conditions the denoising of its actions. With this inductive bias, BSP returns an action chunk faster than any policy we compare. Compact, body-specific visual readouts also emerge without spatial supervision: manipulation commands depend strongly on task objects, while locomotion commands respond more broadly to the scene. On nine simulated Unitree G1 whole-body tasks, BSP matches the Ψ0 humanoid foundation model with 75× fewer parameters and nearly doubles Diffusion Policy's success. The same holds on a real G1 and a Fetch mobile manipulator."
   }
   </script>
   <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/site.css?v=20261203">
+  <link rel="stylesheet" href="static/css/site.css?v=20261207">
   <link rel="preload" href="static/fonts/roboto-slab-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <script src="static/js/page.js" defer></script>
+  <script src="static/js/page.js?v=20261207" defer></script>
   <script src="static/videos/sim/rollouts.js" defer></script>
   <script src="static/js/rollouts.js" defer></script>
   <script src="static/denoising/index.js" defer></script>
@@ -107,6 +107,26 @@
             <div class="stat-card"><p class="stat-value">13.9 ms</p><p class="stat-label">per action chunk, the fastest policy we compare</p><p class="stat-detail">next fastest: GR00T N1.6, 73.5 ms (RTX 6000 Ada)</p></div>
             <div class="stat-card"><p class="stat-value">≈2×</p><p class="stat-label">the success of Diffusion Policy</p><p class="stat-detail">221 vs 111 of 270 in simulation · 16 vs 3 of 20 trials on the real G1</p></div>
           </div>
+          <details class="abstract-toggle" id="abstract">
+            <summary>Abstract</summary>
+            <div class="abstract-copy">
+              <p>Currently, robots can learn whole-body loco-manipulation through scale: the strongest policies have billions of parameters and still need task-specific fine-tuning. Humans have limited processing capacity, yet learn and act efficiently through a body schema that organizes what they see and how they move. We introduce Body Schema Policy (BSP), an imitation learning policy that builds such a schema into the vision–action interface. Its latent body schema places joint and link tokens on the robot's kinematic tree, where learned screw motions carry features between links. Through body-queried vision, each body part retrieves its own visual evidence, which conditions the denoising of its actions. With this inductive bias, BSP returns an action chunk faster than any policy we compare. Compact, body-specific visual readouts also emerge without spatial supervision: manipulation commands depend strongly on task objects, while locomotion commands respond more broadly to the scene. On nine simulated Unitree G1 whole-body tasks, BSP matches the Ψ<sub>0</sub> humanoid foundation model with 75× fewer parameters and nearly doubles Diffusion Policy's success. The same holds on a real G1 and a Fetch mobile manipulator.</p>
+              <div class="abstract-keywords">
+                <p class="keywords-label" id="keywords-label">Keywords</p>
+                <ul aria-labelledby="keywords-label">
+                  <li>imitation learning</li>
+                  <li>visuomotor policy</li>
+                  <li>body schema</li>
+                  <li>morphology-aware policy</li>
+                  <li>inductive bias</li>
+                  <li>representation learning</li>
+                  <li>kinematic tree</li>
+                  <li>screw theory</li>
+                  <li>diffusion policy</li>
+                </ul>
+              </div>
+            </div>
+          </details>
         </div>
       </div>
     </section>

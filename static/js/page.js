@@ -2,6 +2,12 @@
   "use strict";
   const byId = id => document.getElementById(id);
 
+  // Open the collapsible abstract when the page is opened at #abstract.
+  const abstract = byId("abstract");
+  const openAbstract = () => { if (abstract && location.hash === "#abstract") abstract.open = true; };
+  openAbstract();
+  window.addEventListener("hashchange", openAbstract);
+
   const burger = document.querySelector(".navbar-burger");
   burger.addEventListener("click", () => {
     const expanded = burger.getAttribute("aria-expanded") !== "true";
