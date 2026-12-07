@@ -8,7 +8,7 @@
   const task = data.tasks[0];   // the page shows one task
   const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let started = false, visible = false, loading = false, steps = null, plot = null;
-  let frame = 0, shown = null, clock = 0, previous = null, request = null, paused = false, holding = false;
+  let frame = 0, shown = null, clock = 0, previous = null, request = null, paused = false;
   window.BSP_DENOISING_STEPS = window.BSP_DENOISING_STEPS || Object.create(null);
 
   // The strokes of the paper's figure, given there in points on a 30.567 pt panel, in crop pixels here.
@@ -17,8 +17,7 @@
                   demo: 0.3 * PT, demoAlpha: 0.95 };
   const FRAME = 75, HOLD = 10;                        // milliseconds a frame; a frame per iteration, then the last one held 0.75 s
   const FRAMES = data.iterations + HOLD;
-  const MARK = 5, DWELL = 13;                          // the loop stands on iteration MARK for DWELL frames (~1 s)
-  const toFrame = t => (t < MARK ? t : t < MARK + DWELL ? MARK - 1 : t - DWELL), toTick = f => (f < MARK ? f : f + DWELL);
+  const MARK = 5;                                      // the iteration marked on the chart; the loop does not stop on it
   const SET = data.actions * data.points * 2;         // numbers in one chunk of skeletons
   const SHORT_NAME = { bsp: "ours", unetmatch: "DP", rodxa: "Rodrigues" };   // curve names on the chart
   const RANGE = [0.05, 50];                           // degrees on the chart's log axis; every curve lies inside
@@ -259,9 +258,8 @@
   function animate(now) {
     if (previous !== null) clock += Math.min(now - previous, 250);
     previous = now;
-    frame = toFrame(Math.floor(clock / FRAME) % (FRAMES + DWELL));
-    // On the end hold the loop stands still, so the button shows play; a press then restarts the loop at once.
-    if ((frame >= data.iterations) !== holding) { holding = !holding; paintGlyph(holding); }
+    // After the last iteration the loop holds it 0.75 s and starts again; the button keeps showing pause.
+    frame = Math.floor(clock / FRAME) % FRAMES;
     draw();
     request = requestAnimationFrame(animate);
   }
@@ -281,12 +279,12 @@
     toggle.setAttribute("aria-pressed", String(paused));
     toggle.setAttribute("aria-label", name);
     toggle.title = name;
-    holding = false; paintGlyph(paused);
+    paintGlyph(paused);
   }
   // Shows iteration k and pauses on it.
   function hold(k) {
     frame = Math.max(1, Math.min(data.iterations, k)) - 1;
-    clock = toTick(frame) * FRAME;
+    clock = frame * FRAME;
     setPaused(true);
     draw();
   }
@@ -316,7 +314,6 @@
   grid.addEventListener("click", load);   // the one thing a click does: fetch again what failed to load
   function paintGlyph(play) { glyph.setAttribute("d", play ? "M6.5 4v12l9.5-6z" : "M5.5 4h3v12h-3zm6 0h3v12h-3z"); }
   toggle.addEventListener("click", () => {
-    if (!paused && holding) { clock = 0; frame = 0; holding = false; paintGlyph(false); draw(); return; }
     setPaused(!paused);
   });
   toggle.addEventListener("keydown", event => {   // the arrow keys step one iteration
